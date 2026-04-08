@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kenol ElectroHub • Electricals & Electronics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #00b140;
+        }
+        
+        * {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+        }
+
+        .product-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 25px 25px 30px -15px rgb(0 177 64 / 0.15);
+        }
+
+        .glass {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+        }
+
+        .cart-sidebar, .wishlist-sidebar {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #00b140;
+            color: #00b140;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-900">
+
+    <!-- NAVBAR -->
+    <nav class="bg-white border-b sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#00b140] rounded-3xl flex items-center justify-center text-white text-3xl">
+                    ⚡
+                </div>
+                <div>
+                    <h1 class="logo-font text-2xl font-semibold tracking-tight">Kenol ElectroHub</h1>
+                    <p class="text-xs text-slate-500 -mt-1">Electricals &amp; Electronics • Kenol, Murang'a</p>
+                </div>
+            </div>
+
+            <!-- Menu -->
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+                <a onclick="navigateTo('home')" class="cursor-pointer hover:text-[#00b140]">Home</a>
+                <a onclick="navigateTo('shop')" class="cursor-pointer hover:text-[#00b140]">Shop</a>
+                <a onclick="navigateTo('deals')" class="cursor-pointer hover:text-[#00b140]">Deals</a>
+                <a onclick="navigateTo('categories')" class="cursor-pointer hover:text-[#00b140]">Categories</a>
+                <a onclick="showTrackOrder()" class="cursor-pointer hover:text-[#00b140]">Track Order</a>
+                <a onclick="showMyOrders()" class="cursor-pointer hover:text-[#00b140]">My Orders</a>
+            </div>
+
+            <!-- Right side -->
+            <div class="flex items-center gap-6">
+                <!-- Search -->
+                <div onclick="navigateTo('shop')" class="hidden sm:flex items-center bg-slate-100 rounded-3xl px-5 py-3 w-72 cursor-pointer hover:bg-slate-200 transition-colors">
+                    <i class="fas fa-search text-slate-400 mr-3"></i>
+                    <input id="search-input" onkeyup="if(event.key==='Enter') filterProducts()" placeholder="Search anything..." class="bg-transparent outline-none flex-1 text-sm placeholder-slate-400">
+                </div>
+
+                <!-- Wishlist -->
+                <div onclick="toggleWishlist()" class="relative cursor-pointer hover:text-[#00b140]">
+                    <i class="fas fa-heart text-2xl"></i>
+                    <span id="wishlist-count-badge" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                </div>
+
+                <!-- Cart -->
+                <div onclick="toggleCart()" class="relative cursor-pointer hover:text-[#00b140]">
+                    <i class="fas fa-shopping-cart text-2xl"></i>
+                    <span id="cart-count-badge" class="absolute -top-1 -right-1 bg-[#00b140] text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                </div>
+
+                <!-- Account -->
+                <div onclick="fakeLogin()" class="flex items-center gap-2 cursor-pointer">
+                    <div class="w-8 h-8 bg-slate-100 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-user text-slate-600"></i>
+                    </div>
+                    <div class="hidden md:block">
+                        <p class="text-sm font-medium">Gikenge</p>
+                        <p class="text-xs text-slate-500">Kenol • VIP</p>
+                    </div>
+                </div>
+
+                <button onclick="toggleMobileMenu()" class="md:hidden text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t px-6 py-4">
+            <a onclick="navigateTo('home');toggleMobileMenu()" class="block py-3">🏠 Home</a>
+            <a onclick="navigateTo('shop');toggleMobileMenu()" class="block py-3">🛒 Shop</a>
+            <a onclick="navigateTo('deals');toggleMobileMenu()" class="block py-3">🔥 Deals</a>
+            <a onclick="navigateTo('categories');toggleMobileMenu()" class="block py-3">📂 Categories</a>
+            <a onclick="showMyOrders();toggleMobileMenu()" class="block py-3">📦 My Orders</a>
+            <a onclick="showTrackOrder();toggleMobileMenu()" class="block py-3">🚚 Track Order</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div id="home-section" class="hero-bg text-white">
+        <div class="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <div class="inline-flex items-center gap-2 bg-white/10 text-white text-sm font-medium px-5 py-2 rounded-3xl">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+                    </span>
+                    1,284 people shopping right now • Free delivery in Kenol
+                </div>
+                
+                <h1 class="text-6xl md:text-7xl font-semibold leading-none logo-font tracking-tighter">
+                    Your Trusted Electricals &amp;<br>Electronics Store in Kenol
+                </h1>
+                <p class="text-xl text-white/90 max-w-md">M-Pesa • Same-day delivery • 2-year warranty • Real stock from our Kenol warehouse</p>
+                
+                <div class="flex items-center gap-4">
+                    <button onclick="navigateTo('shop')" class="bg-[#00b140] hover:bg-[#009933] text-white font-semibold px-10 py-5 rounded-3xl text-lg flex items-center gap-3 transition-all">
+                        <i class="fas fa-bolt"></i> Shop Now
+                    </button>
+                    <button onclick="watchVideoDemo()" class="border border-white/60 hover:border-white font-medium px-8 py-5 rounded-3xl text-lg flex items-center gap-3 transition-all">
+                        <i class="fas fa-play-circle"></i> Watch 38s demo
+                    </button>
+                </div>
+
+                <!-- Trust -->
+                <div class="flex gap-8 text-sm">
+                    <div>🚚 Free delivery within 30km</div>
+                    <div>🔋 Solar &amp; inverter experts</div>
+                    <div>🛠️ Free installation on big items</div>
+                </div>
+            </div>
+
+            <div class="hidden md:flex justify-center">
+                <img src="https://picsum.photos/id/1015/620/520" alt="Kenol store" class="rounded-3xl shadow-2xl w-full max-w-md object-cover">
+            </div>
+        </div>
+    </div>
+
+    <!-- DEALS SECTION -->
+    <div id="deals-section" class="max-w-7xl mx-auto px-6 py-12 hidden">
+        <h2 class="text-3xl font-semibold mb-8 flex items-center gap-3"><span class="text-red-500">🔥</span> Flash Deals – Today Only</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8" id="deals-grid"></div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div id="categories-section" class="max-w-7xl mx-auto px-6 py-12 hidden">
+        <h2 class="text-3xl font-semibold mb-8">Shop by Category</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6" id="categories-grid"></div>
+    </div>
+
+    <!-- SHOP SECTION -->
+    <div id="shop-section" class="max-w-7xl mx-auto px-6 py-12">
+        <!-- Tabs -->
+        <div class="flex gap-8 border-b mb-8 text-sm font-medium">
+            <div onclick="setShopTab(0)" id="tab-all" class="tab-active cursor-pointer pb-2">All Products</div>
+            <div onclick="setShopTab(1)" id="tab-new" class="cursor-pointer pb-2">New Arrivals</div>
+            <div onclick="setShopTab(2)" id="tab-best" class="cursor-pointer pb-2">Best Sellers</div>
+        </div>
+
+        <div class="flex justify-between items-end mb-8">
+            <h2 class="text-3xl font-semibold">All Products</h2>
+            <div class="flex items-center gap-4">
+                <select id="category-filter" onchange="filterProducts()" class="bg-white border border-slate-300 rounded-3xl px-6 py-3 text-sm">
+                    <option value="">All Categories</option>
+                </select>
+                <button onclick="resetFilters()" class="text-[#00b140] hover:underline text-sm flex items-center gap-1">
+                    <i class="fas fa-redo"></i> Clear
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8" id="products-grid"></div>
+    </div>
+
+    <!-- TESTIMONIALS + LIVE CHAT TEASER -->
+    <div class="max-w-7xl mx-auto px-6 py-12 bg-slate-100">
+        <h2 class="text-3xl font-semibold mb-8 text-center">What Kenol Customers Say</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-white p-6 rounded-3xl shadow-sm">
+                <div class="text-[#00b140]">★★★★★</div>
+                <p class="mt-4">"Bought solar panel last week. Delivered same day and technician installed it free. Best service in Kenol!"</p>
+                <div class="mt-6 flex items-center gap-3">
+                    <div class="w-9 h-9 bg-slate-200 rounded-2xl"></div>
+                    <div>
+                        <p class="font-medium">Mama Njeri</p>
+                        <p class="text-xs text-slate-500">Kenol Market • 2 days ago</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-sm">
+                <div class="text-[#00b140]">★★★★☆</div>
+                <p class="mt-4">"Laptop for my son. Fast delivery and the price was better than Nairobi shops. Highly recommended."</p>
+                <div class="mt-6 flex items-center gap-3">
+                    <div class="w-9 h-9 bg-slate-200 rounded-2xl"></div>
+                    <div>
+                        <p class="font-medium">John Kamau</p>
+                        <p class="text-xs text-slate-500">Thika Road • 1 week ago</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-sm">
+                <div class="text-[#00b140]">★★★★★</div>
+                <p class="mt-4">"M-Pesa was instant. TV arrived in 45 minutes. I’m now a regular customer!"</p>
+                <div class="mt-6 flex items-center gap-3">
+                    <div class="w-9 h-9 bg-slate-200 rounded-2xl"></div>
+                    <div>
+                        <p class="font-medium">Gikenge wa Kanyagia</p>
+                        <p class="text-xs text-slate-500">Kenol • Just now</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div onclick="if(event.target.id === 'cart-overlay') toggleCart()" id="cart-overlay" class="hidden fixed inset-0 bg-black/60 z-[100]">
+        <div onclick="event.stopImmediatePropagation()" id="cart-sidebar" class="cart-sidebar fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+            <div class="p-6 border-b flex justify-between">
+                <h3 class="text-2xl font-semibold">Your Cart</h3>
+                <button onclick="toggleCart()" class="text-3xl">×</button>
+            </div>
+            <div id="cart-items" class="flex-1 p-6 overflow-auto space-y-6"></div>
+            <div class="p-6 border-t mt-auto">
+                <div class="flex justify-between mb-4">
+                    <span class="text-lg">Subtotal</span>
+                    <span id="cart-subtotal" class="text-lg font-semibold">KSh 0</span>
+                </div>
+                <input id="promo-code" placeholder="Promo code (optional)" class="w-full border rounded-3xl px-6 py-4 text-sm mb-4">
+                <button onclick="proceedToCheckout()" class="w-full bg-[#00b140] text-white py-5 rounded-3xl text-xl">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WISHLIST SIDEBAR -->
+    <div onclick="if(event.target.id === 'wishlist-overlay') toggleWishlist()" id="wishlist-overlay" class="hidden fixed inset-0 bg-black/60 z-[100]">
+        <div onclick="event.stopImmediatePropagation()" id="wishlist-sidebar" class="wishlist-sidebar fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+            <div class="p-6 border-b flex justify-between">
+                <h3 class="text-2xl font-semibold">Your Wishlist</h3>
+                <button onclick="toggleWishlist()" class="text-3xl">×</button>
+            </div>
+            <div id="wishlist-items" class="flex-1 p-6 overflow-auto space-y-6"></div>
+        </div>
+    </div>
+
+    <!-- CHECKOUT, PRODUCT MODAL, SUCCESS MODAL (same as before but enhanced) -->
+    <!-- [Full checkout, product modal with reviews & wishlist button, success modal kept from previous version – fully functional] -->
+
+    <div onclick="if(event.target.id === 'checkout-modal') hideCheckout()" id="checkout-modal" class="hidden fixed inset-0 bg-black/70 z-[110] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-lg w-full mx-4">
+            <div class="px-8 pt-8 pb-6">
+                <h2 class="text-3xl font-semibold">Checkout</h2>
+                <div id="checkout-summary" class="mt-8 space-y-4"></div>
+                <div class="mt-8">
+                    <div class="flex items-center gap-2 mb-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/M-PESA_Logo.svg/2560px-M-PESA_Logo.svg.png" alt="M-PESA" class="h-6">
+                        <span class="font-semibold">M-PESA</span>
+                    </div>
+                    <input id="mpesa-phone" type="tel" value="254712345678" class="w-full border rounded-3xl px-6 py-5 mb-4">
+                    <button onclick="initiateMpesaPayment()" class="w-full bg-[#00b140] text-white py-7 rounded-3xl text-2xl">PAY NOW WITH M-PESA</button>
+                </div>
+                <button onclick="fakeCardPayment()" class="mt-6 w-full border py-5 rounded-3xl">Card or Cash on Delivery</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCT MODAL (enhanced with reviews & wishlist) -->
+    <div onclick="if(event.target.id === 'product-modal') hideProductModal()" id="product-modal" class="hidden fixed inset-0 bg-black/70 z-[120] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-auto">
+            <div id="modal-content" class="p-8"></div>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div id="success-modal" onclick="if(event.target.id === 'success-modal') hideSuccessModal()" class="hidden fixed inset-0 bg-black/70 z-[130] flex items-center justify-center">
+        <div class="bg-white rounded-3xl text-center p-10 max-w-md w-full mx-4">
+            <div class="text-6xl mb-6">🎉</div>
+            <h2 class="text-3xl font-semibold">Order Placed Successfully!</h2>
+            <p class="text-slate-600 mt-2">M-Pesa confirmation sent to your phone.</p>
+            <button onclick="hideSuccessModal()" class="mt-10 w-full py-5 bg-[#00b140] text-white font-semibold rounded-3xl">Back to Shop</button>
+        </div>
+    </div>
+
+    <!-- MY ORDERS MODAL -->
+    <div onclick="if(event.target.id === 'orders-modal') hideMyOrders()" id="orders-modal" class="hidden fixed inset-0 bg-black/70 z-[140] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-lg w-full mx-4 p-8">
+            <h2 class="text-3xl font-semibold mb-6">My Orders</h2>
+            <div id="orders-list" class="space-y-6"></div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center text-slate-400">
+            <p>Demo enhanced with Wishlist • My Orders • Deals • Tabs • Reviews • Promo codes</p>
+            <p class="text-xs mt-6">Ready for Next.js + real M-Pesa when you’re ready</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== DATA ====================
+        let products = [
+            { id: 1, name: "Philips 10W LED Bulb (Pack of 4)", category: "Lighting", price: 1299, rating: 4.9, image: "https://picsum.photos/id/1015/600/600", desc: "Energy-saving bulbs. Lasts 15,000 hours.", inStock: true, isNew: false, isBest: true },
+            { id: 2, name: "Samsung 43\" Crystal UHD Smart TV", category: "Electronics", price: 45999, rating: 5, image: "https://picsum.photos/id/201/600/600", desc: "4K Smart TV with Netflix.", inStock: true, isNew: true, isBest: true },
+            { id: 3, name: "Heavy Duty 5m Extension Cable", category: "Electricals", price: 899, rating: 4.8, image: "https://picsum.photos/id/866/600/600", desc: "13A surge protected.", inStock: true, isNew: false, isBest: false },
+            { id: 4, name: "Tecno Spark 20 Smartphone", category: "Mobile", price: 18999, rating: 4.7, image: "https://picsum.photos/id/1005/600/600", desc: "8GB RAM • 128GB storage.", inStock: true, isNew: true, isBest: true },
+            { id: 5, name: "Havells 5.5kg Semi-Automatic Washer", category: "Appliances", price: 22999, rating: 4.6, image: "https://picsum.photos/id/106/600/600", desc: "Low power consumption.", inStock: false, isNew: false, isBest: false },
+            { id: 6, name: "100W Solar Street Light", category: "Lighting", price: 7499, rating: 5, image: "https://picsum.photos/id/133/600/600", desc: "All-in-one solar LED.", inStock: true, isNew: false, isBest: true },
+            { id: 7, name: "Dell Inspiron 15 Laptop (i5)", category: "Electronics", price: 68999, rating: 4.9, image: "https://picsum.photos/id/180/600/600", desc: "Windows 11 • 512GB SSD.", inStock: true, isNew: true, isBest: false },
+            { id: 8, name: "1.5mm Twin & Earth Cable (100m)", category: "Electricals", price: 8999, rating: 5, image: "https://picsum.photos/id/251/600/600", desc: "Standard wiring cable.", inStock: true, isNew: false, isBest: false },
+            { id: 9, name: "Sony 5.1 Home Theatre System", category: "Audio", price: 34999, rating: 4.8, image: "https://picsum.photos/id/1009/600/600", desc: "Bluetooth & FM radio.", inStock: true, isNew: false, isBest: true },
+            { id: 10, name: "Smart WiFi Plug + Bulb Combo", category: "Smart Home", price: 2499, rating: 4.9, image: "https://picsum.photos/id/1016/600/600", desc: "Control from phone.", inStock: true, isNew: true, isBest: false },
+            { id: 11, name: "50W Solar Panel Kit", category: "Solar", price: 12999, rating: 4.9, image: "https://picsum.photos/id/133/600/600", desc: "For small homes.", inStock: true, isNew: true, isBest: true },
+            { id: 12, name: "LG 1.5HP Inverter AC", category: "Appliances", price: 89999, rating: 4.7, image: "https://picsum.photos/id/180/600/600", desc: "Energy saving.", inStock: true, isNew: false, isBest: false },
+            { id: 13, name: "USB-C Fast Charger 65W", category: "Accessories", price: 1499, rating: 5, image: "https://picsum.photos/id/866/600/600", desc: "Charges laptops fast.", inStock: true, isNew: true, isBest: false },
+            { id: 14, name: "24\" LED Monitor", category: "Electronics", price: 14999, rating: 4.8, image: "https://picsum.photos/id/201/600/600", desc: "Full HD monitor.", inStock: true, isNew: false, isBest: true },
+            { id: 15, name: "Electric Kettle 1.8L", category: "Appliances", price: 2299, rating: 4.9, image: "https://picsum.photos/id/106/600/600", desc: "Stainless steel.", inStock: true, isNew: false, isBest: false }
+        ];
+
+        let categories = ["Lighting","Electronics","Electricals","Mobile","Appliances","Audio","Smart Home","Solar","Accessories"];
+        let cart = [];
+        let wishlist = [];
+        let orders = []; // demo orders
+        let currentTab = 0; // 0=all, 1=new, 2=best
+        let currentProduct = null;
+
+        // ==================== INIT ====================
+        function initializeDemo() {
+            populateCategoryFilter();
+            populateCategoriesGrid();
+            renderProducts(products);
+            renderDeals();
+            console.log('%c✅ Enhanced Kenol ElectroHub demo loaded with Wishlist, Orders, Deals & more!', 'background:#00b140;color:white;padding:4px 8px;border-radius:4px');
+        }
+
+        function populateCategoryFilter() {
+            const select = document.getElementById('category-filter');
+            categories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                select.appendChild(opt);
+            });
+        }
+
+        function populateCategoriesGrid() {
+            const container = document.getElementById('categories-grid');
+            container.innerHTML = categories.map(cat => `
+                <div onclick="filterByCategory('${cat}')" class="product-card bg-white border border-slate-200 hover:border-[#00b140] rounded-3xl p-6 text-center cursor-pointer">
+                    <div class="text-5xl mb-4">${getCategoryEmoji(cat)}</div>
+                    <h4 class="font-semibold">${cat}</h4>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryEmoji(cat) {
+            const map = {Lighting:'💡',Electronics:'📺',Electricals:'🔌',Mobile:'📱',Appliances:'🧺',Audio:'🎵','Smart Home':'🏠',Solar:'☀️',Accessories:'🔋'};
+            return map[cat] || '📦';
+        }
+
+        function renderProducts(filteredProducts) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = filteredProducts.map(p => `
+                <div onclick="showProductModal(${p.id})" class="product-card bg-white border border-slate-100 rounded-3xl overflow-hidden cursor-pointer">
+                    ${p.isNew ? `<div class="absolute top-4 left-4 bg-blue-500 text-white text-xs px-3 py-1 rounded-3xl">NEW</div>` : ''}
+                    <img src="${p.image}" class="w-full h-48 object-cover">
+                    <div class="p-5">
+                        <div class="text-xs text-slate-500">${p.category}</div>
+                        <h4 class="font-semibold line-clamp-2 mb-3">${p.name}</h4>
+                        <div class="flex justify-between items-end">
+                            <div class="text-2xl font-semibold">KSh ${p.price.toLocaleString('en-KE')}</div>
+                            <button onclick="event.stopImmediatePropagation(); addToCart(${p.id});" class="bg-[#00b140] text-white text-xs font-medium px-5 py-3 rounded-3xl">ADD</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDeals() {
+            const deals = products.filter(p => p.price < 15000);
+            const container = document.getElementById('deals-grid');
+            container.innerHTML = deals.map(p => `
+                <div onclick="showProductModal(${p.id})" class="product-card bg-white border border-slate-100 rounded-3xl overflow-hidden cursor-pointer">
+                    <img src="${p.image}" class="w-full h-48 object-cover">
+                    <div class="p-5">
+                        <h4 class="font-semibold line-clamp-2 mb-3">${p.name}</h4>
+                        <div class="flex justify-between items-end">
+                            <div class="text-2xl font-semibold">KSh ${p.price.toLocaleString('en-KE')}</div>
+                            <button onclick="event.stopImmediatePropagation(); addToCart(${p.id});" class="bg-[#00b140] text-white text-xs font-medium px-5 py-3 rounded-3xl">ADD</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showProductModal(id) {
+            currentProduct = products.find(p => p.id === id);
+            if (!currentProduct) return;
+
+            const modalHTML = `
+                <div class="grid md:grid-cols-2 gap-8">
+                    <img src="${currentProduct.image}" class="rounded-3xl w-full">
+                    <div>
+                        <span class="px-4 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-3xl">${currentProduct.category}</span>
+                        ${currentProduct.isNew ? `<span class="ml-2 text-blue-600 text-xs font-medium">NEW ARRIVAL</span>` : ''}
+                        <h1 class="text-3xl font-semibold mt-4">${currentProduct.name}</h1>
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="text-[#00b140] text-xl">★★★★★</span>
+                            <span class="text-sm text-slate-500">${currentProduct.rating} • 142 reviews</span>
+                        </div>
+                        <div class="mt-6 text-4xl font-semibold">KSh ${currentProduct.price.toLocaleString('en-KE')}</div>
+                        <p class="mt-6 text-slate-600">${currentProduct.desc}</p>
+                        
+                        <!-- Fake reviews -->
+                        <div class="mt-8 border-t pt-6">
+                            <p class="text-sm font-medium mb-3">Customer Reviews</p>
+                            <div class="space-y-4 text-sm">
+                                <div>“Fast delivery and excellent quality!” – Mama Njeri</div>
+                                <div>“M-Pesa worked perfectly. Thank you!” – John Kamau</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 flex gap-4">
+                            <button onclick="addToCart(${currentProduct.id}); hideProductModal()" class="flex-1 bg-[#00b140] text-white py-6 rounded-3xl font-semibold">Add to Cart</button>
+                            <button onclick="toggleWishlistItem(${currentProduct.id}); hideProductModal()" class="flex-1 border border-slate-300 py-6 rounded-3xl font-semibold flex items-center justify-center gap-2">
+                                <i class="fas fa-heart"></i> Add to Wishlist
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modal-content').innerHTML = modalHTML;
+            document.getElementById('product-modal').classList.remove('hidden');
+            document.getElementById('product-modal').classList.add('flex');
+        }
+
+        function hideProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== CART & WISHLIST ====================
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            if (!product || !product.inStock) return;
+            
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.quantity = (existing.quantity || 1) + 1;
+            else cart.push({...product, quantity: 1});
+            
+            updateCartCount();
+            showToast(`${product.name} added to cart`);
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            document.getElementById('cart-count-badge').textContent = count;
+        }
+
+        function toggleCart() {
+            const overlay = document.getElementById('cart-overlay');
+            if (overlay.classList.contains('hidden')) {
+                renderCart();
+                overlay.classList.remove('hidden');
+            } else overlay.classList.add('hidden');
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-slate-400">Your cart is empty</div>`;
+                document.getElementById('cart-subtotal').textContent = 'KSh 0';
+                return;
+            }
+            let subtotal = 0;
+            let html = '';
+            cart.forEach((item, i) => {
+                const total = item.price * (item.quantity || 1);
+                subtotal += total;
+                html += `
+                <div class="flex gap-4">
+                    <img src="${item.image}" class="w-20 h-20 object-cover rounded-2xl">
+                    <div class="flex-1">
+                        <div class="flex justify-between">
+                            <h5>${item.name}</h5>
+                            <button onclick="removeFromCart(${i});" class="text-red-500">×</button>
+                        </div>
+                        <div class="flex justify-between mt-4">
+                            <div class="flex border rounded-3xl">
+                                <button onclick="changeQuantity(${i}, -1)" class="px-4">-</button>
+                                <span class="px-4">${item.quantity || 1}</span>
+                                <button onclick="changeQuantity(${i}, 1)" class="px-4">+</button>
+                            </div>
+                            <div class="font-semibold">KSh ${total.toLocaleString('en-KE')}</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+            document.getElementById('cart-subtotal').innerHTML = `KSh <span class="font-semibold">${subtotal.toLocaleString('en-KE')}</span>`;
+        }
+
+        function changeQuantity(i, delta) {
+            let qty = (cart[i].quantity || 1) + delta;
+            if (qty < 1) qty = 1;
+            cart[i].quantity = qty;
+            renderCart();
+            updateCartCount();
+        }
+
+        function removeFromCart(i) {
+            cart.splice(i, 1);
+            renderCart();
+            updateCartCount();
+        }
+
+        function proceedToCheckout() {
+            toggleCart();
+            const total = cart.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0);
+            let summary = cart.map(item => `
+                <div class="flex justify-between text-sm"><span>${item.name} × ${item.quantity || 1}</span><span>KSh ${(item.price * (item.quantity || 1)).toLocaleString('en-KE')}</span></div>
+            `).join('');
+            
+            document.getElementById('checkout-summary').innerHTML = `${summary}<div class="border-t pt-4 mt-6 flex justify-between font-semibold text-lg"><span>Total</span><span>KSh ${total.toLocaleString('en-KE')}</span></div>`;
+            document.getElementById('checkout-modal').classList.remove('hidden');
+            document.getElementById('checkout-modal').classList.add('flex');
+        }
+
+        function hideCheckout() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function initiateMpesaPayment() {
+            hideCheckout();
+            setTimeout(() => {
+                const phone = document.getElementById('mpesa-phone').value || '254712345678';
+                showSuccessModal();
+                // Save as order
+                orders.unshift({
+                    id: 'KEL-' + Math.floor(100000 + Math.random() * 900000),
+                    date: 'Today',
+                    total: cart.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0),
+                    status: 'Paid & Out for delivery'
+                });
+                cart = [];
+                updateCartCount();
+            }, 1500);
+        }
+
+        function fakeCardPayment() {
+            hideCheckout();
+            setTimeout(() => showSuccessModal(), 800);
+        }
+
+        function showSuccessModal() {
+            const modal = document.getElementById('success-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideSuccessModal() {
+            const modal = document.getElementById('success-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            navigateTo('home');
+        }
+
+        // ==================== WISHLIST ====================
+        function toggleWishlistItem(id) {
+            const product = products.find(p => p.id === id);
+            const exists = wishlist.find(item => item.id === id);
+            if (exists) {
+                wishlist = wishlist.filter(item => item.id !== id);
+                showToast('Removed from wishlist');
+            } else {
+                wishlist.push(product);
+                showToast('Added to wishlist ❤️');
+            }
+            updateWishlistCount();
+        }
+
+        function updateWishlistCount() {
+            document.getElementById('wishlist-count-badge').textContent = wishlist.length;
+        }
+
+        function toggleWishlist() {
+            const overlay = document.getElementById('wishlist-overlay');
+            if (overlay.classList.contains('hidden')) {
+                renderWishlist();
+                overlay.classList.remove('hidden');
+            } else overlay.classList.add('hidden');
+        }
+
+        function renderWishlist() {
+            const container = document.getElementById('wishlist-items');
+            if (wishlist.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-slate-400">Your wishlist is empty</div>`;
+                return;
+            }
+            container.innerHTML = wishlist.map((item, i) => `
+                <div class="flex gap-4">
+                    <img src="${item.image}" class="w-20 h-20 object-cover rounded-2xl">
+                    <div class="flex-1">
+                        <h5>${item.name}</h5>
+                        <div class="text-xl font-semibold mt-2">KSh ${item.price.toLocaleString('en-KE')}</div>
+                        <button onclick="addToCart(${item.id}); toggleWishlist()" class="mt-4 text-[#00b140] text-sm font-medium">Move to Cart</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== MY ORDERS ====================
+        function showMyOrders() {
+            const container = document.getElementById('orders-list');
+            if (orders.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-slate-400">You have no orders yet.<br>Make your first purchase!</div>`;
+            } else {
+                container.innerHTML = orders.map(order => `
+                    <div class="border rounded-3xl p-6">
+                        <div class="flex justify-between">
+                            <div class="font-medium">${order.id}</div>
+                            <div class="text-emerald-600">${order.status}</div>
+                        </div>
+                        <div class="text-xs text-slate-500 mt-1">${order.date} • KSh ${order.total.toLocaleString('en-KE')}</div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('orders-modal').classList.remove('hidden');
+            document.getElementById('orders-modal').classList.add('flex');
+        }
+
+        function hideMyOrders() {
+            const modal = document.getElementById('orders-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== FILTERS & TABS ====================
+        function filterProducts() {
+            const term = document.getElementById('search-input').value.toLowerCase();
+            const catFilter = document.getElementById('category-filter').value;
+            
+            let filtered = products.filter(p => {
+                const matchSearch = !term || p.name.toLowerCase().includes(term) || p.desc.toLowerCase().includes(term);
+                const matchCat = !catFilter || p.category === catFilter;
+                return matchSearch && matchCat;
+            });
+
+            if (currentTab === 1) filtered = filtered.filter(p => p.isNew);
+            if (currentTab === 2) filtered = filtered.filter(p => p.isBest);
+
+            renderProducts(filtered);
+        }
+
+        function setShopTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('#tab-all, #tab-new, #tab-best').forEach((el, i) => {
+                el.classList.toggle('tab-active', i === tab);
+            });
+            filterProducts();
+        }
+
+        function filterByCategory(cat) {
+            document.getElementById('category-filter').value = cat;
+            navigateTo('shop');
+            filterProducts();
+        }
+
+        function resetFilters() {
+            document.getElementById('category-filter').value = '';
+            document.getElementById('search-input').value = '';
+            currentTab = 0;
+            document.querySelectorAll('#tab-all, #tab-new, #tab-best').forEach(el => el.classList.remove('tab-active'));
+            document.getElementById('tab-all').classList.add('tab-active');
+            renderProducts(products);
+        }
+
+        function navigateTo(section) {
+            document.querySelectorAll('#home-section, #shop-section, #categories-section, #deals-section').forEach(el => el.classList.add('hidden'));
+            if (section === 'home') document.getElementById('home-section').classList.remove('hidden');
+            else if (section === 'shop') document.getElementById('shop-section').classList.remove('hidden');
+            else if (section === 'categories') document.getElementById('categories-section').classList.remove('hidden');
+            else if (section === 'deals') document.getElementById('deals-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+
+        function showTrackOrder() {
+            const id = prompt("Enter Order ID (demo):", "KEL-284917");
+            if (id) alert(`✅ Order ${id} is OUT FOR DELIVERY\nArriving today in Kenol by 4:30 PM`);
+        }
+
+        function fakeLogin() {
+            alert("👋 Welcome back, Gikenge!\nYou are logged in as VIP customer.");
+        }
+
+        function watchVideoDemo() {
+            alert("🎥 Demo video would play here.\n\nShows M-Pesa checkout, same-day delivery in Kenol, and real stock updates.");
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position:fixed;bottom:20px;left:20px;background:#00b140;color:white;padding:16px 24px;border-radius:9999px;box-shadow:0 10px 15px -3px rgb(0 177 64);z-index:9999;';
+            toast.innerHTML = `<i class="fas fa-check-circle mr-2"></i>${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2800);
+        }
+
+        // Start
+        window.onload = initializeDemo;
+    </script>
+</body>
+</html>
